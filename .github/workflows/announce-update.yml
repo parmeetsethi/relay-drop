@@ -1,0 +1,25 @@
+# The update drop's GitHub Action (ticket 262, update 12.12). It lives in the
+# drop repo as .github/workflows/announce-update.yml; scripts/publish-update.sh
+# copies it there at each publish (this file is its one source).
+# On each push that changes manifest.json, it posts one line to the Pixel's
+# private ntfy update topic, so the Pixel reads the signed list at once.
+# The topic is the Actions secret NTFY_UPDATE_TOPIC (the last word of the
+# line "relay-update-pixel 1 PUBLIC TOPIC" that the Pixel shows). The line
+# says nothing secret: the Pixel never reads it, it only starts a check.
+name: Tell the Pixel
+on:
+  push:
+    branches: [main]
+    paths: [manifest.json]
+permissions: {}
+jobs:
+  ring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Post one line to the update topic
+        env:
+          TOPIC: ${{ secrets.NTFY_UPDATE_TOPIC }}
+        run: |
+          [ -n "$TOPIC" ] || { echo "The secret NTFY_UPDATE_TOPIC is not set."; exit 1; }
+          curl -fsS --max-time 30 -d "A relay update is in the drop." "https://ntfy.sh/$TOPIC" > /dev/null
