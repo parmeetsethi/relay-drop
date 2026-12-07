@@ -1,7 +1,7 @@
 {
-  "version": "12.32",
-  "commit": "d9229db",
-  "fingerprint": "2af9966cc9550640",
+  "version": "12.33",
+  "commit": "5505875",
+  "fingerprint": "64715872a84de9ab",
   "zip": "relay.zip.enc",
   "signature": "relay.zip.enc.sig"
 }
